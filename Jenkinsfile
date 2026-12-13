@@ -108,7 +108,15 @@ pipeline {
                 def esc = { String s -> s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }
                 def summary = fileExists('selenium-tests/reports/summary.txt') ?
                         readFile('selenium-tests/reports/summary.txt') : 'The test stage did not produce results. See the console log.'
-                def to = env.PUSHER_EMAIL ?: sh(script: "git log -1 --pretty=format:'%ae'", returnStdout: true).trim()
+                def to = env.PUSHER_EMAIL
+                if (!to) {
+                    // Checkout failed before the pusher was read: try the commit again, never a fixed address
+                    to = sh(script: "git log -1 --pretty=format:'%ae' 2>/dev/null || true", returnStdout: true).trim()
+                }
+                if (!to) {
+                    echo 'Could not determine who pushed; no email sent.'
+                    return
+                }
                 emailext(
                     to: to,
                     subject: "Test results: ${currentBuild.currentResult} – ${env.JOB_NAME} #${env.BUILD_NUMBER}",
