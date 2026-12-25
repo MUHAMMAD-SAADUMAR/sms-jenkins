@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sms-web
+  labels:
+    app: sms-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sms-web
+  template:
+    metadata:
+      labels:
+        app: sms-web
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: sms-web
+      containers:
+        - name: web
+          image: msaadumar/sms-k3s-web:v1
+          ports:
+            - containerPort: 80
+          env:
+            - name: APP_ENV
+              value: k3s
+            - name: DB_HOST
+              value: sms-db
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_NAME
+              value: sms
+            - name: DB_USER
+              value: sms_app
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: sms-db-secret
+                  key: app-password
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health.php
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
