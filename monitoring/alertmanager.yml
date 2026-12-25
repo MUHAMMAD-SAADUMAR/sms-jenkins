@@ -15,5 +15,5 @@ route:
 receivers:
   - name: 'email-alert'
     email_configs:
-      - to: 'gondalmuhammadsaadumar@gmail.com'
+      - to: 'qasimalik@gmail.com'
         send_resolved: true
