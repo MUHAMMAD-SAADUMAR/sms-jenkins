@@ -6,8 +6,8 @@ docker network inspect monitoring >/dev/null 2>&1 || docker network create monit
 docker volume create prometheus-data >/dev/null
 docker volume create grafana-data >/dev/null
 
-docker run -d --name blackbox --network monitoring --restart unless-stopped \
-  -p 9115:9115 \
+# host network: probes leave from the master itself, exactly like an outside visitor
+docker run -d --name blackbox --network host --restart unless-stopped \
   quay.io/prometheus/blackbox-exporter:latest
 
 docker run -d --name prometheus --network monitoring --restart unless-stopped \
